@@ -274,4 +274,31 @@ router.post(
   })
 );
 
+// the doctor can look back at what they treated this patient for before
+router.get(
+  "/appointments/:id/history",
+  verifyToken,
+  verifyOperator,
+  asyncHandler(async (req, res) => {
+    const _id = toObjectId(req.params.id, "appointment id");
+
+    const current = await appointments.findOne({ _id, operatorId: req.user._id });
+    if (!current) throw new ApiError(404, "Appointment not found");
+
+    const history = await appointments
+      .find({
+        patientId: current.patientId,
+        doctorId: current.doctorId,
+        _id: { $ne: _id },
+        status: { $in: ["in-progress", "completed"] },
+      })
+      .project({ date: 1, startTime: 1, mode: 1, symptoms: 1, prescription: 1, consultationNote: 1, status: 1 })
+      .sort({ date: -1 })
+      .limit(20)
+      .toArray();
+
+    res.send(history);
+  })
+);
+
 export default router;
