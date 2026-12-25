@@ -10,6 +10,7 @@ import reviewsRouter from "./routes/reviews.js";
 import usersRouter from "./routes/users.js";
 import adminRouter from "./routes/admin.js";
 import analyticsRouter from "./routes/analytics.js";
+import paymentsRouter from "./routes/payments.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -46,6 +47,7 @@ app.use("/api", reviewsRouter);
 app.use("/api", usersRouter);
 app.use("/api", adminRouter);
 app.use("/api", analyticsRouter);
+app.use("/api", paymentsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
