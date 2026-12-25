@@ -8,6 +8,7 @@ import slotsRouter from "./routes/slots.js";
 import appointmentsRouter from "./routes/appointments.js";
 import reviewsRouter from "./routes/reviews.js";
 import usersRouter from "./routes/users.js";
+import adminRouter from "./routes/admin.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -42,6 +43,7 @@ app.use("/api", slotsRouter);
 app.use("/api", appointmentsRouter);
 app.use("/api", reviewsRouter);
 app.use("/api", usersRouter);
+app.use("/api", adminRouter);
 
 app.use(notFound);
 app.use(errorHandler);
