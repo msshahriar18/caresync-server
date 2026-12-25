@@ -2,6 +2,7 @@ import { Router } from "express";
 import { doctors, reviews, slots } from "../db.js";
 import { verifyOperator, verifyToken } from "../middlewares/auth.js";
 import { ApiError, asyncHandler } from "../middlewares/error.js";
+import { releaseExpiredHolds } from "../lib/booking.js";
 import { lookupDoctorAccount, lookupPatient } from "../utils/lookups.js";
 import {
   cleanString,
@@ -149,6 +150,10 @@ router.get(
   "/doctors/:id/slots",
   asyncHandler(async (req, res) => {
     const doctorId = toObjectId(req.params.id, "doctor id");
+
+    // a hold that ran out should show up as free again
+    await releaseExpiredHolds({ doctorId });
+
     const result = await slots
       .find({ doctorId, status: "open", date: { $gte: today() } })
       .sort({ date: 1, startTime: 1 })

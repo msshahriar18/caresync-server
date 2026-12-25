@@ -114,6 +114,8 @@ export const validateSlot = (body) => {
     throw new ApiError(400, "Please pick a valid start and end time");
   }
 
+  if (endTime <= startTime) throw new ApiError(400, "End time must be after the start time");
+
   const length = minutesBetween(startTime, endTime);
   if (length < 10) throw new ApiError(400, "A consultation slot must be at least 10 minutes long");
   if (length > 240) throw new ApiError(400, "A single slot cannot be longer than 4 hours");

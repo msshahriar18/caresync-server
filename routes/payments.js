@@ -97,6 +97,9 @@ const finalizePayment = async ({ tranId, valId }) => {
 
   if (!valId) return markFailed("Payment was not completed");
 
+  const appointment = await appointments.findOne({ _id: transaction.appointmentId });
+  if (!appointment) return markFailed("The appointment for this payment is gone");
+
   const result = await validatePayment(valId);
   const amountPaid = Number(result.amount);
 
@@ -106,6 +109,16 @@ const finalizePayment = async ({ tranId, valId }) => {
   if (!Number.isFinite(amountPaid) || amountPaid + 0.5 < transaction.amount) {
     return markFailed("The paid amount did not match the consultation fee");
   }
+
+  // take the slot before anything is confirmed, and only if it is still ours
+  const claimed = await slots.findOneAndUpdate(
+    {
+      _id: appointment.slotId,
+      $or: [{ status: "open" }, { status: "held", heldBy: appointment.patientId }],
+    },
+    { $set: { status: "booked" }, $unset: { heldUntil: "", heldBy: "" } },
+    { returnDocument: "after" }
+  );
 
   const paidAt = new Date();
   const paid = await transactions.findOneAndUpdate(
@@ -117,6 +130,7 @@ const finalizePayment = async ({ tranId, valId }) => {
         cardType: result.card_type || "",
         bankTranId: result.bank_tran_id || "",
         paidAt,
+        ...(claimed ? {} : { needsRefund: true }),
       },
     },
     { returnDocument: "after" }
@@ -124,17 +138,28 @@ const finalizePayment = async ({ tranId, valId }) => {
   // another callback got here first and already did the work
   if (!paid) return { status: "paid" };
 
-  const appointment = await appointments.findOneAndUpdate(
-    { _id: transaction.appointmentId },
-    { $set: { status: "confirmed", paymentStatus: "paid", paidAt, updatedAt: paidAt } },
-    { returnDocument: "after" }
-  );
-  if (appointment) {
-    await slots.updateOne(
-      { _id: appointment.slotId },
-      { $set: { status: "booked" }, $unset: { heldUntil: "", heldBy: "" } }
+  if (!claimed) {
+    // the hold ran out and someone else took the time, so support has to refund
+    await appointments.updateOne(
+      { _id: appointment._id },
+      {
+        $set: {
+          status: "cancelled",
+          paymentStatus: "paid",
+          cancelReason:
+            "The slot was taken before this payment was confirmed. Support will refund it.",
+          paidAt,
+          updatedAt: paidAt,
+        },
+      }
     );
+    return { status: "paid", slotLost: true };
   }
+
+  await appointments.updateOne(
+    { _id: appointment._id },
+    { $set: { status: "confirmed", paymentStatus: "paid", paidAt, updatedAt: paidAt } }
+  );
   return { status: "paid" };
 };
 
