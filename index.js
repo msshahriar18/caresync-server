@@ -6,6 +6,7 @@ import { errorHandler, notFound } from "./middlewares/error.js";
 import doctorsRouter from "./routes/doctors.js";
 import slotsRouter from "./routes/slots.js";
 import appointmentsRouter from "./routes/appointments.js";
+import reviewsRouter from "./routes/reviews.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -38,6 +39,7 @@ app.use(async (req, res, next) => {
 app.use("/api", doctorsRouter);
 app.use("/api", slotsRouter);
 app.use("/api", appointmentsRouter);
+app.use("/api", reviewsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
