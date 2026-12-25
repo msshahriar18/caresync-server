@@ -1,0 +1,29 @@
+{
+  "name": "caresync-server",
+  "version": "1.0.0",
+  "description": "REST API for the CareSync telehealth and specialist booking platform",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "make-admin": "node scripts/make-admin.js",
+    "seed": "node scripts/seed-doctors.js"
+  },
+  "author": "Shahriar",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jose": "^6.2.18",
+    "mongodb": "^7.9.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

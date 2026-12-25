@@ -1,0 +1,44 @@
+import express from "express";
+import cors from "cors";
+import "dotenv/config";
+import { connectDB } from "./db.js";
+import { errorHandler, notFound } from "./middlewares/error.js";
+
+const app = express();
+const port = process.env.PORT || 5000;
+
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+  .split(",")
+  .map((url) => url.trim());
+
+app.use(cors({ origin: allowedOrigins, credentials: true }));
+
+// sslcommerz posts its callbacks as a form, the rest of the api speaks json
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "1mb" }));
+
+// the health check sits above the database middleware so it answers even if mongo is down
+app.get("/", (req, res) => {
+  res.send("CareSync server is running");
+});
+
+// make sure mongo is connected before any route runs
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.use(notFound);
+app.use(errorHandler);
+
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`CareSync server listening on port ${port}`);
+  });
+}
+
+export default app;
