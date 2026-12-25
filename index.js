@@ -12,6 +12,7 @@ import adminRouter from "./routes/admin.js";
 import analyticsRouter from "./routes/analytics.js";
 import paymentsRouter from "./routes/payments.js";
 import aiRouter from "./routes/ai.js";
+import miscRouter from "./routes/misc.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -50,6 +51,7 @@ app.use("/api", adminRouter);
 app.use("/api", analyticsRouter);
 app.use("/api", paymentsRouter);
 app.use("/api", aiRouter);
+app.use("/api", miscRouter);
 
 app.use(notFound);
 app.use(errorHandler);
