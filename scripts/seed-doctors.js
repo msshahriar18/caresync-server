@@ -153,7 +153,8 @@ const DEMO_ADMIN = {
 const signUp = async (payload) => {
   const res = await fetch(`${CLIENT_URL}/api/auth/sign-up/email`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    // better auth blocks a request with no origin, so the script sends one
+    headers: { "content-type": "application/json", origin: CLIENT_URL },
     body: JSON.stringify(payload),
   });
 
