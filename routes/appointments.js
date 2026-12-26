@@ -126,6 +126,16 @@ router.get(
         { $match: match },
         { $sort: { date: -1, startTime: -1 } },
         ...lookupDoctor,
+        {
+          $lookup: {
+            from: "reviews",
+            localField: "_id",
+            foreignField: "appointmentId",
+            as: "reviewDoc",
+          },
+        },
+        { $addFields: { hasReview: { $gt: [{ $size: "$reviewDoc" }, 0] } } },
+        { $project: { reviewDoc: 0 } },
       ])
       .toArray();
     res.send(result);
