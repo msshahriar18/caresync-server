@@ -25,7 +25,7 @@ cp .env.example .env
 npm run dev
 ```
 
-The server runs on http://localhost:5000 and every route sits under `/api`.
+The server runs on http://localhost:5001 and every route sits under `/api`.
 
 ### Scripts
 

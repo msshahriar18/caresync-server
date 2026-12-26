@@ -12,7 +12,7 @@ const router = Router();
 
 const clientUrl = () => (process.env.CLIENT_URL || "http://localhost:3000").split(",")[0].trim();
 
-const serverUrl = () => (process.env.SERVER_URL || "http://localhost:5000").replace(/\/$/, "");
+const serverUrl = () => (process.env.SERVER_URL || "http://localhost:5001").replace(/\/$/, "");
 
 const makeTranId = () => `CS-${Date.now()}-${randomUUID().slice(0, 8)}`;
 
