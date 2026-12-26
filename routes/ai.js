@@ -65,6 +65,8 @@ router.post(
             name: 1,
             department: 1,
             specialization: 1,
+            degrees: 1,
+            experienceYears: 1,
             clinicName: 1,
             city: 1,
             consultationFee: 1,
