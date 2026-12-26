@@ -1,4 +1,5 @@
-// Creates the demo specialists shown in the featured section, plus a demo patient.
+// Creates the demo specialists shown in the featured section, plus a demo patient
+// and the demo admin account.
 // Accounts are created through the client sign up api, so start the client first:
 //   cd caresync-client && npm run dev
 //   cd caresync-server && npm run seed
@@ -8,6 +9,7 @@ const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:3000").split(","
 
 const DOCTOR_PASSWORD = "Doctor@1234";
 const PATIENT_PASSWORD = "Patient@1234";
+const ADMIN_PASSWORD = "Admin@1234";
 
 const DEMO_DOCTORS = [
   {
@@ -139,6 +141,15 @@ const DEMO_PATIENT = {
   role: "patient",
 };
 
+// admins cannot sign up from the site, so the account is created as a patient
+// and then moved to the admin role here
+const DEMO_ADMIN = {
+  name: "CareSync Admin",
+  email: "admin@caresync.com",
+  password: ADMIN_PASSWORD,
+  role: "patient",
+};
+
 const signUp = async (payload) => {
   const res = await fetch(`${CLIENT_URL}/api/auth/sign-up/email`, {
     method: "POST",
@@ -169,6 +180,13 @@ const run = async () => {
 
   await signUp(DEMO_PATIENT);
   console.log(`patient ready: ${DEMO_PATIENT.email} / ${PATIENT_PASSWORD}`);
+
+  await signUp(DEMO_ADMIN);
+  await users.updateOne(
+    { email: DEMO_ADMIN.email },
+    { $set: { role: "admin", roleSelected: true, isBlocked: false, updatedAt: new Date() } }
+  );
+  console.log(`admin ready: ${DEMO_ADMIN.email} / ${ADMIN_PASSWORD}`);
 
   for (const item of DEMO_DOCTORS) {
     const { email, times, ...profile } = item;
