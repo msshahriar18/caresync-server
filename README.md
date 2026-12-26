@@ -4,8 +4,9 @@ Express API for **CareSync**, a telehealth and specialist care booking platform.
 doctors, slots, appointments, payments and analytics, and it is the only place where a role is
 trusted.
 
-**Live site:** https://your-live-site-link
-**Client repository:** https://github.com/your-username/caresync-client
+**Live site:** https://caresync-client-gold.vercel.app
+**Live API:** https://caresync-server-sigma.vercel.app
+**Client repository:** https://github.com/msshahriar18/caresync-client
 
 ## Test credentials
 
@@ -18,7 +19,7 @@ trusted.
 ## Local setup
 
 ```bash
-git clone https://github.com/your-username/caresync-server.git
+git clone https://github.com/msshahriar18/caresync-server.git
 cd caresync-server
 npm install
 cp .env.example .env
